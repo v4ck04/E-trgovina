@@ -1,9 +1,45 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import api, { errorMessage } from '../api/client.js'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { formatPrice } from '../utils/format.js'
 
 export default function CartPage() {
   const { items, total, updateQuantity, remove } = useCart()
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  // Kada se kupac sa Stripe stranice vrati dugmetom "nazad", browser može da
+  // prikaže zapamćenu stranicu. Bez ovoga bi dugme „Plati” ostalo zaključano.
+  useEffect(() => {
+    function handlePageShow(event) {
+      if (event.persisted) setSubmitting(false)
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [])
+
+  async function handlePay() {
+    setSubmitting(true)
+    setError('')
+    try {
+      // Šaljemo samo šta i koliko: cene backend čita iz baze.
+      const response = await api.post(
+        '/checkout',
+        { items: items.map(({ product_id, quantity }) => ({ product_id, quantity })) },
+        { timeout: 20000 }, // duže od backend timeout-a ka Stripe-u
+      )
+      // Korpa se ovde ne prazni: kupac još može da odustane od plaćanja.
+      window.location.href = response.data.url
+    } catch (err) {
+      setError(errorMessage(err, 'Plaćanje nije uspelo.'))
+      setSubmitting(false)
+    }
+  }
 
   if (items.length === 0) {
     return (
@@ -78,11 +114,16 @@ export default function CartPage() {
 
       <div className="cart-summary">
         <p className="price">Ukupno: {formatPrice(total)}</p>
-        {/* feature/stripe-checkout: dugme poziva POST /api/checkout i vodi na Stripe stranicu */}
-        <button type="button" className="btn btn-primary" disabled>
-          Plati
-        </button>
-        <small className="muted">Plaćanje karticom uskoro.</small>
+        {error && <p className="alert alert-error">{error}</p>}
+        {user || loading ? (
+          <button type="button" className="btn btn-primary" disabled={loading || submitting} onClick={handlePay}>
+            {submitting ? 'Preusmeravanje na plaćanje...' : 'Plati'}
+          </button>
+        ) : (
+          <Link to="/login" state={{ from: location }} className="btn btn-primary">
+            Prijavi se za plaćanje
+          </Link>
+        )}
       </div>
     </section>
   )
