@@ -40,7 +40,7 @@ E-trgovina/
 │   ├── app/Http/Controllers/Api/Admin/   admin API (zaštićen 'admin' middleware-om)
 │   ├── app/Http/Requests/                validacija (Form Request klase)
 │   ├── app/Http/Resources/               JSON izgled odgovora (API Resources)
-│   ├── app/Models/                       User, Category, Product
+│   ├── app/Models/                       User, Category, Product, Order, OrderItem
 │   ├── config/store.php                  podešavanja prodavnice (valuta, disk za slike, frontend URL)
 │   ├── database/                         migracije, factory-ji, seeder-i
 │   ├── routes/api.php                    sve API rute
@@ -214,13 +214,13 @@ Projekat je podeljen na **3 dela**. Svaki član radi jedan deo na svojim branch-
 
 ### Deo 2: Korpa, porudžbine i Stripe plaćanje
 
-**Radi:** _[ime i prezime, GitHub korisničko ime]_ · Ovo je **MVP integracija** projekta: bez ovoga projekat ne prolazi.
+**Radi:** Mihajlo Stojanovic ([@djstojke](https://github.com/djstojke)) · Ovo je **MVP integracija** projekta: bez ovoga projekat ne prolazi.
 
 **Cilj:** kupac stavi proizvode u korpu, plati na Stripe Checkout stranici (test mod), a backend porudžbinu označi kao `paid` **tek kada od Stripe API-ja proveri** da je sesija plaćena.
 
 #### Redosled rada (svaka stavka je jedan branch i jedan PR)
 
-1. **`feature/porudzbine-model`** (uradi **prvo i odmah**, jer Deo 3 zavisi od ovoga)
+1. ✅ **`feature/porudzbine-model`** (GOTOVO; uradi **prvo i odmah**, jer Deo 3 zavisi od ovoga)
    - Migracija `orders`: `id`, `user_id` (FK), `status` (string, podrazumevano `pending`), `total` (unsigned int, centi), `currency` (string 3), `stripe_session_id` (nullable, unique), `stripe_payment_intent_id` (nullable), `paid_at` (nullable timestamp), `timestamps`
    - Migracija `order_items`: `id`, `order_id` (FK, cascade), `product_id` (nullable FK, `nullOnDelete`), `product_name` (string, kopija naziva u trenutku kupovine), `unit_price` (centi), `quantity`, `subtotal` (centi), `timestamps`
    - Modeli `Order` (konstante `STATUS_PENDING`, `STATUS_PAID`, `STATUS_SHIPPED`, `STATUS_CANCELLED`, `STATUS_REFUNDED`; relacije `user()`, `items()`) i `OrderItem`, plus factory-ji
@@ -404,7 +404,7 @@ Primer proizvoda u odgovoru:
 | Član | GitHub | Deo | Šta je radio |
 |---|---|---|---|
 | _[ime i prezime]_ | [@v4ck04](https://github.com/v4ck04) | Deo 1 | Osnova projekta, Docker, autentifikacija i uloge, katalog, kategorije, admin proizvoda |
-| _[ime i prezime]_ | _[@github]_ | Deo 2 | Korpa, porudžbine, Stripe Checkout, provera plaćanja |
+| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine |
 | _[ime i prezime]_ | _[@github]_ | Deo 3 | Admin porudžbina, Stripe webhook, refund, email potvrda |
 
 **Mentor:** Đorđe Zubac ([@djordje41](https://github.com/djordje41)) · **Zamenik mentora:** Nemanja Lazarević ([@Code028](https://github.com/Code028))
