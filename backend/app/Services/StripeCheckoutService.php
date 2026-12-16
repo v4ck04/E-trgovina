@@ -49,4 +49,14 @@ class StripeCheckoutService
             'cancel_url' => $frontendUrl.'/cart',
         ]);
     }
+
+    /**
+     * Preuzima sesiju sa Stripe-a. Njen payment_status kaže da li je zaista plaćeno.
+     *
+     * @throws ApiErrorException
+     */
+    public function retrieveSession(string $sessionId): Session
+    {
+        return $this->stripe->checkout->sessions->retrieve($sessionId);
+    }
 }
