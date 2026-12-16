@@ -5,13 +5,14 @@ import AdminCategoriesPage from './pages/admin/AdminCategoriesPage.jsx'
 import AdminProductFormPage from './pages/admin/AdminProductFormPage.jsx'
 import AdminProductsPage from './pages/admin/AdminProductsPage.jsx'
 import CartPage from './pages/CartPage.jsx'
+import CheckoutSuccessPage from './pages/CheckoutSuccessPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProductDetailPage from './pages/ProductDetailPage.jsx'
 import ProductsPage from './pages/ProductsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
-// Deo 2 dodaje rute: /checkout/success, /checkout/cancel, /orders
+// Deo 2 dodaje rute: /orders
 // Deo 3 dodaje rute: /admin/orders, /admin/orders/:id
 
 function AdminOnly({ children }) {
@@ -25,6 +26,7 @@ export default function App() {
         <Route index element={<ProductsPage />} />
         <Route path="products/:slug" element={<ProductDetailPage />} />
         <Route path="cart" element={<CartPage />} />
+        <Route path="checkout/success" element={<ProtectedRoute><CheckoutSuccessPage /></ProtectedRoute>} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
 

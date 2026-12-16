@@ -41,6 +41,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('checkout', [CheckoutController::class, 'store']);
+    Route::get('checkout/verify', [CheckoutController::class, 'verify']);
 });
 
 /*
