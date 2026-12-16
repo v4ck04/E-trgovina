@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -51,7 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Deo 3: admin porudžbine (webhook i refund se dodaju ovde)
+| Deo 3: admin porudžbine i Stripe webhook (refund se dodaje ovde)
 |--------------------------------------------------------------------------
 */
 
@@ -65,3 +66,6 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
             Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
         });
 });
+
+// Bez auth: Stripe nije ulogovan korisnik. Umesto toga kontroler proverava potpis zahteva.
+Route::post('webhooks/stripe', StripeWebhookController::class);
