@@ -62,48 +62,50 @@ export default function AdminProductsPage() {
       {error && <p className="alert alert-error">{error}</p>}
       {loading && <p className="muted">Učitavanje...</p>}
 
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Naziv</th>
-            <th>Kategorija</th>
-            <th>Cena</th>
-            <th>Stanje</th>
-            <th>Status</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => (
-            <tr key={product.id}>
-              <td>{product.name}</td>
-              <td>{product.category?.name ?? '—'}</td>
-              <td>{formatPrice(product.price, product.currency)}</td>
-              <td>{product.stock}</td>
-              <td>
-                <span className={product.is_active ? 'badge badge-success' : 'badge badge-muted'}>
-                  {product.is_active ? 'Aktivan' : 'Sakriven'}
-                </span>
-              </td>
-              <td className="actions">
-                <Link to={`/admin/products/${product.id}/edit`} className="btn">
-                  Izmeni
-                </Link>
-                <button type="button" className="btn btn-danger" onClick={() => handleDelete(product)}>
-                  Obriši
-                </button>
-              </td>
-            </tr>
-          ))}
-          {!loading && products.length === 0 && (
+      <div className="table-scroll">
+        <table className="table">
+          <thead>
             <tr>
-              <td colSpan="6" className="muted">
-                Nema proizvoda.
-              </td>
+              <th>Naziv</th>
+              <th>Kategorija</th>
+              <th>Cena</th>
+              <th>Stanje</th>
+              <th>Status</th>
+              <th />
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {products.map((product) => (
+              <tr key={product.id}>
+                <td>{product.name}</td>
+                <td>{product.category?.name ?? '—'}</td>
+                <td>{formatPrice(product.price, product.currency)}</td>
+                <td>{product.stock}</td>
+                <td>
+                  <span className={product.is_active ? 'badge badge-success' : 'badge badge-muted'}>
+                    {product.is_active ? 'Aktivan' : 'Sakriven'}
+                  </span>
+                </td>
+                <td className="actions">
+                  <Link to={`/admin/products/${product.id}/edit`} className="btn">
+                    Izmeni
+                  </Link>
+                  <button type="button" className="btn btn-danger" onClick={() => handleDelete(product)}>
+                    Obriši
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {!loading && products.length === 0 && (
+              <tr>
+                <td colSpan="6" className="muted">
+                  Nema proizvoda.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <Pagination meta={meta} onPageChange={setPage} />
     </section>
