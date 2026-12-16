@@ -49,6 +49,7 @@ E-trgovina/
 │   └── src/
 │       ├── api/client.js                 Axios + token + obrada grešaka
 │       ├── context/AuthContext.jsx       prijava/odjava, trenutni korisnik
+│       ├── context/CartContext.jsx       korpa (čuva se u localStorage)
 │       ├── components/                   Layout, ProtectedRoute, Pagination...
 │       ├── pages/                        stranice za kupce
 │       └── pages/admin/                  admin stranice
@@ -128,6 +129,7 @@ php artisan test              # svi testovi moraju da prolaze pre PR-a
 vendor/bin/pint               # automatski sređuje stil PHP koda (PSR-12 / Laravel)
 
 cd ../frontend
+npm test                      # testovi logike korpe
 npm run lint
 npm run build
 ```
@@ -227,10 +229,11 @@ Projekat je podeljen na **3 dela**. Svaki član radi jedan deo na svojim branch-
    - Event `App\Events\OrderPaid` (prima `Order`). Deo 3 kači listener za email.
    - `OrderResource` i `OrderItemResource`
 
-2. **`feature/korpa`**: korpa na frontendu
+2. ✅ **`feature/korpa`** (GOTOVO): korpa na frontendu
    - `frontend/src/context/CartContext.jsx`: stavke `{ product_id, name, price, quantity, image_url }` u `localStorage`; funkcije `add`, `updateQuantity`, `remove`, `clear`, `total`, `count`
    - Dugme „Dodaj u korpu” na `ProductDetailPage.jsx` (mesto je označeno komentarom); onemogućeno kada je `stock === 0`
    - Stranica `/cart` (`CartPage.jsx`): tabela stavki, promena količine, brisanje, ukupno, dugme „Plati”. Link „Korpa (n)” u `Layout.jsx`.
+   - Logika korpe je u `frontend/src/utils/cart.js`, a testovi u `cart.test.js` (`npm test`). Dugme „Plati” je onemogućeno dok se ne uradi `feature/stripe-checkout`.
 
 3. **`feature/stripe-checkout`**: kreiranje plaćanja
    - `composer require stripe/stripe-php`; `config/services.php` → `'stripe' => ['key' => env('STRIPE_KEY'), 'secret' => env('STRIPE_SECRET'), 'webhook_secret' => env('STRIPE_WEBHOOK_SECRET')]`
@@ -404,7 +407,7 @@ Primer proizvoda u odgovoru:
 | Član | GitHub | Deo | Šta je radio |
 |---|---|---|---|
 | _[ime i prezime]_ | [@v4ck04](https://github.com/v4ck04) | Deo 1 | Osnova projekta, Docker, autentifikacija i uloge, katalog, kategorije, admin proizvoda |
-| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine |
+| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu |
 | _[ime i prezime]_ | _[@github]_ | Deo 3 | Admin porudžbina, Stripe webhook, refund, email potvrda |
 
 **Mentor:** Đorđe Zubac ([@djordje41](https://github.com/djordje41)) · **Zamenik mentora:** Nemanja Lazarević ([@Code028](https://github.com/Code028))
