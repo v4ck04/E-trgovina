@@ -1,0 +1,40 @@
+<?php
+
+use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ProductController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Deo 1: autentifikacija, katalog, admin proizvoda i kategorija
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('auth')->group(function () {
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('me', [AuthController::class, 'me']);
+        Route::post('logout', [AuthController::class, 'logout']);
+    });
+});
+
+Route::get('categories', [CategoryController::class, 'index']);
+Route::get('products', [ProductController::class, 'index']);
+Route::get('products/{product:slug}', [ProductController::class, 'show']);
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::apiResource('products', AdminProductController::class);
+    Route::apiResource('categories', AdminCategoryController::class)->except('show');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Deo 2: korpa, porudžbine i Stripe Checkout  -> dodati ovde
+| Deo 3: admin porudžbine, webhook, refund       -> dodati ovde
+|--------------------------------------------------------------------------
+*/
