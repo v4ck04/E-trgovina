@@ -21,7 +21,8 @@ export default function LoginPage() {
     try {
       const user = await login(form.email, form.password)
       const fallback = user.role === 'admin' ? '/admin/products' : '/'
-      navigate(location.state?.from?.pathname ?? fallback, { replace: true })
+      // Cela adresa, a ne samo pathname: /checkout/success bez ?session_id= ne može da proveri plaćanje.
+      navigate(location.state?.from ?? fallback, { replace: true })
     } catch (error) {
       setErrors(validationErrors(error))
       setMessage(errorMessage(error, 'Prijava nije uspela.'))
