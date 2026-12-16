@@ -1,8 +1,10 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useCart } from '../context/CartContext.jsx'
 
 export default function Layout() {
   const { user, isAdmin, logout } = useAuth()
+  const { count } = useCart()
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -21,6 +23,7 @@ export default function Layout() {
             <NavLink to="/" end>
               Proizvodi
             </NavLink>
+            <NavLink to="/cart">Korpa ({count})</NavLink>
             {isAdmin && <NavLink to="/admin/products">Admin: proizvodi</NavLink>}
             {isAdmin && <NavLink to="/admin/categories">Admin: kategorije</NavLink>}
             {user ? (

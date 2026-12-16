@@ -353,3 +353,33 @@ textarea {
   object-fit: cover;
   border-radius: var(--radius);
 }
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.cart-product,
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cart-product img {
+  width: 60px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.cart-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.cart-summary .price {
+  margin: 0;
+}
