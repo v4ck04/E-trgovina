@@ -74,38 +74,40 @@ export default function AdminCategoriesPage() {
       <FieldError errors={errors} name="name" />
       {message && <p className="alert alert-error">{message}</p>}
 
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Naziv</th>
-            <th>Broj proizvoda</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map((category) => (
-            <tr key={category.id}>
-              <td>{category.name}</td>
-              <td>{category.products_count ?? 0}</td>
-              <td className="actions">
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    setEditing(category)
-                    setName(category.name)
-                  }}
-                >
-                  Izmeni
-                </button>
-                <button type="button" className="btn btn-danger" onClick={() => handleDelete(category)}>
-                  Obriši
-                </button>
-              </td>
+      <div className="table-scroll">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Naziv</th>
+              <th>Broj proizvoda</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {categories.map((category) => (
+              <tr key={category.id}>
+                <td>{category.name}</td>
+                <td>{category.products_count ?? 0}</td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      setEditing(category)
+                      setName(category.name)
+                    }}
+                  >
+                    Izmeni
+                  </button>
+                  <button type="button" className="btn btn-danger" onClick={() => handleDelete(category)}>
+                    Obriši
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

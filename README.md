@@ -183,6 +183,7 @@ Projekat je podeljen na **3 dela**. Svaki član radi jedan deo na svojim branch-
 
 - **Cene su u centima** (`integer`): `1999` = 19,99 EUR. Tako ih traži i Stripe (`unit_amount`). Nikad `float` za novac.
 - Valuta: `config('store.currency')` (`eur`). Frontend formatira cenu sa `formatPrice()` iz `frontend/src/utils/format.js`.
+- Izgled: tamno zelena tema. Boje, fontovi i zaobljenja su CSS promenljive na vrhu `frontend/src/index.css`, ikone su u `frontend/src/components/Icon.jsx`, a ilustracije u `frontend/public/images/`. Proizvod bez slike dobija ilustraciju svoje kategorije (`frontend/src/utils/categoryImage.js`).
 - Statusi porudžbine (konstante u modelu `Order`, pravi ih Deo 2):
 
   | Status | Značenje | Ko postavlja |

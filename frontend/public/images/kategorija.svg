@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c6b53"/><stop offset=".45" stop-color="#21382a"/><stop offset="1" stop-color="#0b1811"/></linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a4333"/><stop offset="1" stop-color="#07110b"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaffb0"/><stop offset=".5" stop-color="#a9cf52" stop-opacity=".55"/><stop offset="1" stop-color="#a9cf52" stop-opacity="0"/></linearGradient>
+<linearGradient id="copper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4620"/><stop offset=".45" stop-color="#e3a36b"/><stop offset="1" stop-color="#6b3b1a"/></linearGradient>
+<linearGradient id="white" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dfe6df"/><stop offset="1" stop-color="#98a89b"/></linearGradient>
+<linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcff7a"/><stop offset="1" stop-color="#8fb834"/></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<path d="M200 40 326 98V226L200 288 74 226V98Z" fill="url(#body)"/>
+<path d="M200 160 326 98V226L200 288Z" fill="#0a1710"/>
+<path d="M200 40 326 98 200 160 74 98Z" fill="#35523d"/>
+<path d="M74 226V98L200 40 326 98" fill="none" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>
+<path d="M137 69 263 131V168L238 180V143L112 81Z" fill="url(#lime)"/>
+</svg>
