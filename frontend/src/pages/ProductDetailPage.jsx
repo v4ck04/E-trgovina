@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api/client.js'
+import { useCart } from '../context/CartContext.jsx'
 import { formatPrice } from '../utils/format.js'
 
 export default function ProductDetailPage() {
   const { slug } = useParams()
+  const { items, add } = useCart()
   const [product, setProduct] = useState(null)
   const [error, setError] = useState('')
 
@@ -30,6 +32,8 @@ export default function ProductDetailPage() {
 
   if (!product) return <p className="muted">Učitavanje...</p>
 
+  const inCart = items.find((item) => item.product_id === product.id)?.quantity ?? 0
+
   return (
     <article className="product-detail">
       <div className="product-image product-image-large">
@@ -44,7 +48,19 @@ export default function ProductDetailPage() {
         <p className="price">{formatPrice(product.price, product.currency)}</p>
         <p>{product.stock > 0 ? `Na stanju: ${product.stock}` : 'Nema na stanju'}</p>
         <p className="description">{product.description}</p>
-        {/* Deo 2: ovde ide dugme "Dodaj u korpu" */}
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={product.stock === 0 || inCart >= product.stock}
+          onClick={() => add(product)}
+        >
+          Dodaj u korpu
+        </button>
+        {inCart > 0 && (
+          <p className="muted">
+            U korpi: {inCart}. <Link to="/cart">Pogledaj korpu</Link>
+          </p>
+        )}
       </div>
     </article>
   )
