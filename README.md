@@ -248,7 +248,7 @@ Projekat je podeljen na **3 dela**. Svaki član radi jedan deo na svojim branch-
      - Ako Stripe ne radi ili ključ ne valja: uhvatiti `Stripe\Exception\ApiErrorException`, vratiti 502 sa porukom „Plaćanje trenutno nije dostupno”
    - Napraviti **jednu** metodu koja označava porudžbinu kao plaćenu, npr. `App\Actions\MarkOrderAsPaid` (ili metoda u servisu): ako je već `paid`, ne radi ništa (**idempotentno**); inače u transakciji postavi `paid`, `paid_at`, `stripe_payment_intent_id`, smanji `stock` proizvoda i dispatch-uj `OrderPaid`. **Istu metodu koristi webhook iz Dela 3.**
 
-4. **`feature/provera-placanja`**: **najvažniji deo projekta**
+4. ✅ **`feature/provera-placanja`** (GOTOVO): **najvažniji deo projekta**
    - `GET /api/checkout/verify?session_id=...` (auth):
      - Pronaći porudžbinu po `stripe_session_id` **i** `user_id` trenutnog korisnika (404 inače)
      - Preuzeti sesiju sa Stripe-a: `$stripe->checkout->sessions->retrieve($sessionId)`
@@ -405,6 +405,7 @@ Primer proizvoda u odgovoru:
 | Metod | Ruta | Pristup | Opis |
 |---|---|---|---|
 | POST | `/checkout` | prijavljen | `{ items: [{ product_id, quantity }] }` → `{ url }` (Stripe stranica za plaćanje). 422 ako proizvod nije dostupan ili nema dovoljno na stanju, 502 ako Stripe ne radi |
+| GET | `/checkout/verify?session_id=` | prijavljen | backend proverava sesiju kod Stripe-a i vraća porudžbinu (`paid` samo ako je Stripe potvrdio uplatu). 404 za tuđu ili nepostojeću sesiju, 502 ako Stripe ne radi |
 
 ---
 
@@ -413,7 +414,7 @@ Primer proizvoda u odgovoru:
 | Član | GitHub | Deo | Šta je radio |
 |---|---|---|---|
 | _[ime i prezime]_ | [@v4ck04](https://github.com/v4ck04) | Deo 1 | Osnova projekta, Docker, autentifikacija i uloge, katalog, kategorije, admin proizvoda |
-| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu; Stripe Checkout (`POST /api/checkout`) i akcija `MarkOrderAsPaid` |
+| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu; Stripe Checkout (`POST /api/checkout`) i akcija `MarkOrderAsPaid`; provera plaćanja (`GET /api/checkout/verify`) |
 | _[ime i prezime]_ | _[@github]_ | Deo 3 | Admin porudžbina, Stripe webhook, refund, email potvrda |
 
 **Mentor:** Đorđe Zubac ([@djordje41](https://github.com/djordje41)) · **Zamenik mentora:** Nemanja Lazarević ([@Code028](https://github.com/Code028))
