@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage.jsx'
+import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage.jsx'
+import AdminOrdersPage from './pages/admin/AdminOrdersPage.jsx'
 import AdminProductFormPage from './pages/admin/AdminProductFormPage.jsx'
 import AdminProductsPage from './pages/admin/AdminProductsPage.jsx'
 import CartPage from './pages/CartPage.jsx'
@@ -12,8 +14,6 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProductDetailPage from './pages/ProductDetailPage.jsx'
 import ProductsPage from './pages/ProductsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
-
-// Deo 3 dodaje rute: /admin/orders, /admin/orders/:id
 
 function AdminOnly({ children }) {
   return <ProtectedRoute adminOnly>{children}</ProtectedRoute>
@@ -35,6 +35,8 @@ export default function App() {
         <Route path="admin/products/new" element={<AdminOnly><AdminProductFormPage /></AdminOnly>} />
         <Route path="admin/products/:id/edit" element={<AdminOnly><AdminProductFormPage /></AdminOnly>} />
         <Route path="admin/categories" element={<AdminOnly><AdminCategoriesPage /></AdminOnly>} />
+        <Route path="admin/orders" element={<AdminOnly><AdminOrdersPage /></AdminOnly>} />
+        <Route path="admin/orders/:id" element={<AdminOnly><AdminOrderDetailPage /></AdminOnly>} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>
