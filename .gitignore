@@ -1,0 +1,16 @@
+# Tajne: nikad u Git (u repo idu samo .env.example fajlovi)
+.env
+.env.*
+!.env.example
+
+# Zavisnosti i build
+node_modules/
+vendor/
+dist/
+
+# Sistem i editori
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

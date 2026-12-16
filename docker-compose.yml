@@ -1,0 +1,42 @@
+# Servisi koji su potrebni aplikaciji. Pokretanje: docker compose up -d
+# Laravel i React se pokreću lokalno (php artisan serve / npm run dev), vidi README.
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: etrgovina
+      MYSQL_USER: etrgovina
+      MYSQL_PASSWORD: etrgovina
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Hvata sve emailove koje aplikacija pošalje (koristi Deo 3). UI: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP: aplikacija šalje ovde
+      - "8025:8025" # web interfejs
+
+  # Pregled baze u browseru: http://localhost:8080 (server: mysql, korisnik: root, lozinka: root)
+  phpmyadmin:
+    image: phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
