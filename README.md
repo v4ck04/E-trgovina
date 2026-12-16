@@ -257,7 +257,7 @@ Projekat je podeljen na **3 dela**. Svaki član radi jedan deo na svojim branch-
    - Stranica `/checkout/success` (`CheckoutSuccessPage.jsx`): čita `session_id` iz URL-a, zove `verify`, prikazuje „Plaćanje uspešno, porudžbina #N” ili „Plaćanje nije potvrđeno”; prazni korpu tek kada je potvrđeno
    - Napomena: sama poseta `/checkout/success` **ne sme** da označi porudžbinu kao plaćenu
 
-5. **`feature/moje-porudzbine`**
+5. ✅ **`feature/moje-porudzbine`** (GOTOVO)
    - `GET /api/orders` i `GET /api/orders/{order}` (auth, kupac vidi **samo svoje**, 403/404 za tuđe)
    - Stranica `/orders` (`MyOrdersPage.jsx`): lista porudžbina sa statusom, datumom, ukupnim iznosom; link „Moje porudžbine” u `Layout.jsx`
 
@@ -406,6 +406,8 @@ Primer proizvoda u odgovoru:
 |---|---|---|---|
 | POST | `/checkout` | prijavljen | `{ items: [{ product_id, quantity }] }` → `{ url }` (Stripe stranica za plaćanje). 422 ako proizvod nije dostupan ili nema dovoljno na stanju, 502 ako Stripe ne radi |
 | GET | `/checkout/verify?session_id=` | prijavljen | backend proverava sesiju kod Stripe-a i vraća porudžbinu (`paid` samo ako je Stripe potvrdio uplatu). 404 za tuđu ili nepostojeću sesiju, 502 ako Stripe ne radi |
+| GET | `/orders` | prijavljen | porudžbine prijavljenog kupca, najnovije prve; `?page=` (10 po strani) |
+| GET | `/orders/{id}` | prijavljen | porudžbina sa stavkama; 404 za tuđu ili nepostojeću |
 
 ---
 
@@ -414,7 +416,7 @@ Primer proizvoda u odgovoru:
 | Član | GitHub | Deo | Šta je radio |
 |---|---|---|---|
 | _[ime i prezime]_ | [@v4ck04](https://github.com/v4ck04) | Deo 1 | Osnova projekta, Docker, autentifikacija i uloge, katalog, kategorije, admin proizvoda |
-| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu; Stripe Checkout (`POST /api/checkout`) i akcija `MarkOrderAsPaid`; provera plaćanja (`GET /api/checkout/verify`) |
+| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu; Stripe Checkout (`POST /api/checkout`) i akcija `MarkOrderAsPaid`; provera plaćanja (`GET /api/checkout/verify`); stranica „Moje porudžbine” |
 | _[ime i prezime]_ | _[@github]_ | Deo 3 | Admin porudžbina, Stripe webhook, refund, email potvrda |
 
 **Mentor:** Đorđe Zubac ([@djordje41](https://github.com/djordje41)) · **Zamenik mentora:** Nemanja Lazarević ([@Code028](https://github.com/Code028))

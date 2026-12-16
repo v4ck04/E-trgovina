@@ -24,6 +24,7 @@ export default function Layout() {
               Proizvodi
             </NavLink>
             <NavLink to="/cart">Korpa ({count})</NavLink>
+            {user && <NavLink to="/orders">Moje porudžbine</NavLink>}
             {isAdmin && <NavLink to="/admin/products">Admin: proizvodi</NavLink>}
             {isAdmin && <NavLink to="/admin/categories">Admin: kategorije</NavLink>}
             {user ? (
