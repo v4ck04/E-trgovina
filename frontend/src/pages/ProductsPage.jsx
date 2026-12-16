@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api/client.js'
+import Hero from '../components/Hero.jsx'
 import Pagination from '../components/Pagination.jsx'
+import PromoBanner from '../components/PromoBanner.jsx'
+import { categoryImage } from '../utils/categoryImage.js'
 import { formatPrice } from '../utils/format.js'
 
 export default function ProductsPage() {
@@ -51,9 +54,41 @@ export default function ProductsPage() {
     updateParams({ search: searchInput.trim(), page: '' })
   }
 
+  // Isti filter kao padajuća lista, samo što se posle izbora prelazi na listu proizvoda.
+  function showCategory(slug) {
+    updateParams({ category: slug, page: '' })
+    document.getElementById('proizvodi').scrollIntoView()
+  }
+
   return (
     <section>
-      <h1>Proizvodi</h1>
+      <Hero />
+
+      <div className="section-head" id="kategorije">
+        <h2>Kupuj po kategoriji</h2>
+        <button type="button" className="link-arrow" onClick={() => showCategory('')}>
+          Sve kategorije
+        </button>
+      </div>
+      <div className="categories">
+        {categories.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="card category-card"
+            aria-pressed={item.slug === category}
+            onClick={() => showCategory(item.slug)}
+          >
+            <img src={categoryImage(item.slug)} alt={`Kategorija ${item.name}`} />
+            <strong>{item.name}</strong>
+            <span className="link-arrow">Kupi</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="section-head" id="proizvodi">
+        <h1>Proizvodi</h1>
+      </div>
 
       <form className="filters" onSubmit={handleSearch}>
         <input
@@ -84,6 +119,7 @@ export default function ProductsPage() {
         {products.map((product) => (
           <Link key={product.id} to={`/products/${product.slug}`} className="card product-card">
             <div className="product-image">
+              {!product.image_url && <img src={categoryImage(product.category?.slug)} alt="" />}
               {product.image_url ? <img src={product.image_url} alt={product.name} /> : <span>Bez slike</span>}
             </div>
             <div className="card-body">
@@ -91,12 +127,15 @@ export default function ProductsPage() {
               <h3>{product.name}</h3>
               <strong>{formatPrice(product.price, product.currency)}</strong>
               {product.stock === 0 && <small className="badge badge-muted">Nema na stanju</small>}
+              <span className="link-arrow">Detalji</span>
             </div>
           </Link>
         ))}
       </div>
 
       <Pagination meta={meta} onPageChange={(nextPage) => updateParams({ page: String(nextPage) })} />
+
+      <PromoBanner />
     </section>
   )
 }
