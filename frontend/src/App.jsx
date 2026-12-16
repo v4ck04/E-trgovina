@@ -1,0 +1,38 @@
+import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage.jsx'
+import AdminProductFormPage from './pages/admin/AdminProductFormPage.jsx'
+import AdminProductsPage from './pages/admin/AdminProductsPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import ProductDetailPage from './pages/ProductDetailPage.jsx'
+import ProductsPage from './pages/ProductsPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+
+// Deo 2 dodaje rute: /cart, /checkout/success, /checkout/cancel, /orders
+// Deo 3 dodaje rute: /admin/orders, /admin/orders/:id
+
+function AdminOnly({ children }) {
+  return <ProtectedRoute adminOnly>{children}</ProtectedRoute>
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<ProductsPage />} />
+        <Route path="products/:slug" element={<ProductDetailPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+
+        <Route path="admin/products" element={<AdminOnly><AdminProductsPage /></AdminOnly>} />
+        <Route path="admin/products/new" element={<AdminOnly><AdminProductFormPage /></AdminOnly>} />
+        <Route path="admin/products/:id/edit" element={<AdminOnly><AdminProductFormPage /></AdminOnly>} />
+        <Route path="admin/categories" element={<AdminOnly><AdminCategoriesPage /></AdminOnly>} />
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}
