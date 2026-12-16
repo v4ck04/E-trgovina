@@ -17,18 +17,35 @@ export default function AdminOrderDetailPage() {
       .catch((err) => setError(errorMessage(err, 'Porudžbina nije pronađena.')))
   }, [id])
 
-  async function handleShip() {
-    if (!window.confirm(`Označiti porudžbinu #${order.id} kao poslatu?`)) return
+  async function runAction(request, fallbackMessage) {
     setSaving(true)
     setError('')
     try {
-      const response = await api.patch(`/admin/orders/${order.id}/status`, { status: 'shipped' })
+      const response = await request()
       setOrder(response.data.data)
     } catch (err) {
-      setError(errorMessage(err, 'Promena statusa nije uspela.'))
+      setError(errorMessage(err, fallbackMessage))
     } finally {
       setSaving(false)
     }
+  }
+
+  function handleShip() {
+    if (!window.confirm(`Označiti porudžbinu #${order.id} kao poslatu?`)) return
+    runAction(
+      () => api.patch(`/admin/orders/${order.id}/status`, { status: 'shipped' }),
+      'Promena statusa nije uspela.',
+    )
+  }
+
+  function handleRefund() {
+    const total = formatPrice(order.total, order.currency)
+    if (!window.confirm(`Vratiti kupcu ${total} za porudžbinu #${order.id}? Ovo ne može da se poništi.`)) return
+    runAction(
+      // Duže od vremena koje backend čeka na Stripe.
+      () => api.post(`/admin/orders/${order.id}/refund`, null, { timeout: 20000 }),
+      'Vraćanje novca nije uspelo.',
+    )
   }
 
   return (
@@ -89,6 +106,11 @@ export default function AdminOrderDetailPage() {
               {order.status === 'paid' && (
                 <button type="button" className="btn btn-primary" disabled={saving} onClick={handleShip}>
                   {saving ? 'Čuvanje...' : 'Označi kao poslato'}
+                </button>
+              )}
+              {(order.status === 'paid' || order.status === 'shipped') && (
+                <button type="button" className="btn btn-danger" disabled={saving} onClick={handleRefund}>
+                  {saving ? 'Čuvanje...' : 'Vrati novac'}
                 </button>
               )}
             </div>
