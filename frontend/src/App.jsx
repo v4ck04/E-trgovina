@@ -7,12 +7,12 @@ import AdminProductsPage from './pages/admin/AdminProductsPage.jsx'
 import CartPage from './pages/CartPage.jsx'
 import CheckoutSuccessPage from './pages/CheckoutSuccessPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MyOrdersPage from './pages/MyOrdersPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProductDetailPage from './pages/ProductDetailPage.jsx'
 import ProductsPage from './pages/ProductsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
-// Deo 2 dodaje rute: /orders
 // Deo 3 dodaje rute: /admin/orders, /admin/orders/:id
 
 function AdminOnly({ children }) {
@@ -27,6 +27,7 @@ export default function App() {
         <Route path="products/:slug" element={<ProductDetailPage />} />
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout/success" element={<ProtectedRoute><CheckoutSuccessPage /></ProtectedRoute>} />
+        <Route path="orders" element={<ProtectedRoute><MyOrdersPage /></ProtectedRoute>} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
 

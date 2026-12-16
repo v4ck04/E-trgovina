@@ -323,6 +323,16 @@ textarea {
   color: var(--color-success);
 }
 
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-info {
+  background: #dbeafe;
+  color: var(--color-primary-dark);
+}
+
 .badge-muted {
   background: #f3f4f6;
   color: var(--color-muted);

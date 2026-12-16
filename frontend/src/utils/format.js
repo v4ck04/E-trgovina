@@ -9,6 +9,11 @@ export function formatPrice(amountInCents, currency = 'EUR') {
   }).format(amountInCents / 100)
 }
 
+/** "2026-12-16T11:37:46+00:00" -> "16. 12. 2026. 12:37" (vreme korisnikovog računara) */
+export function formatDate(isoDate) {
+  return new Intl.DateTimeFormat('sr-Latn-RS', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(isoDate))
+}
+
 /** "12,50" ili "12.50" -> 1250 */
 export function toCents(value) {
   const normalized = String(value).replace(',', '.')
