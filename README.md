@@ -103,6 +103,13 @@ php artisan storage:link      # da slike proizvoda budu dostupne na /storage/...
 php artisan serve             # http://localhost:8000
 ```
 
+Email potvrde se šalju iz reda, pa u još jednom terminalu pokreni:
+
+```bash
+cd backend
+php artisan queue:work        # posle izmene koda ili .env-a ga restartuj
+```
+
 ### 4. Frontend (React), u novom terminalu
 
 ```bash
@@ -141,6 +148,7 @@ npm run build
 | `SQLSTATE[HY000] [2002] Connection refused` | MySQL ne radi: `docker compose up -d` i sačekaj ~10 s |
 | Port 3306 je zauzet | Već imaš lokalni MySQL: ugasi ga ili promeni port u `docker-compose.yml` (npr. `"3307:3306"`) i `DB_PORT` |
 | Slike se ne prikazuju | Pokreni `php artisan storage:link`, proveri da je `APP_URL=http://localhost:8000` |
+| Email potvrda ne stiže | Pokreni `php artisan queue:work` i Mailpit (`docker compose up -d`). Bez Docker-a stavi `MAIL_MAILER=log` u `backend/.env`: email se tada upisuje u `storage/logs/laravel.log` |
 | CORS greška u browseru | `FRONTEND_URL` u `backend/.env` mora tačno da odgovara adresi React-a (`http://localhost:5173`) |
 | „Server trenutno nije dostupan” u aplikaciji | Backend ne radi (`php artisan serve`) ili je pogrešan `VITE_API_URL` u `frontend/.env` |
 
@@ -303,9 +311,10 @@ Kupac se prijavi → doda 2 proizvoda u korpu → plati karticom `4242 4242 4242
    - `POST /api/admin/orders/{order}/refund`: dozvoljeno za `paid` i `shipped`; `$stripe->refunds->create(['payment_intent' => $order->stripe_payment_intent_id])`; status `refunded`; vrati proizvode na stanje
    - Stripe greška → 502 sa porukom, status ostaje nepromenjen
 
-4. **`feature/email-potvrda`** (bonus)
+4. ✅ **`feature/email-potvrda`** (bonus, GOTOVO)
    - Mailable `App\Mail\OrderPaidMail` (Markdown šablon na srpskom: broj porudžbine, stavke, ukupno)
    - Listener na `App\Events\OrderPaid` šalje email kupcu; proveriti u Mailpit-u (http://localhost:8025)
+   - Listener ide kroz red (`ShouldQueue`), da greška mejl servera ne bi kupcu prikazala neuspelo plaćanje
 
 5. **`feature/s3-slike`** (bonus, opciono)
    - SeaweedFS u `docker-compose.yml`, `composer require league/flysystem-aws-s3-v3`, `STORE_IMAGES_DISK=s3`. Kod za slike u Delu 1 već čita disk iz `config('store.images_disk')`, pa ne treba menjati kontroler.
