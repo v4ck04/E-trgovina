@@ -7,7 +7,9 @@ use App\Models\OrderItem;
 use App\Models\User;
 use App\Services\StripeCheckoutService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\ApiRequestor;
+use Stripe\Exception\ApiErrorException;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\StripeClient;
 use Tests\TestCase;
@@ -63,10 +65,67 @@ class StripeCheckoutServiceTest extends TestCase
         ], $http->params);
     }
 
-    private function fakeHttpClient(): ClientInterface
+    public function test_refund_is_sent_for_whole_payment(): void
     {
-        return new class implements ClientInterface
+        $order = Order::factory()->paid()->create(['stripe_payment_intent_id' => 'pi_test_123']);
+
+        $http = $this->refund($order, '{"id":"re_1","object":"refund","status":"succeeded"}');
+
+        $this->assertSame('https://api.stripe.com/v1/refunds', $http->url);
+        // Bez "amount": Stripe tada vraća ceo iznos.
+        $this->assertEquals([
+            'payment_intent' => 'pi_test_123',
+            'metadata' => ['order_id' => (string) $order->id],
+        ], $http->params);
+    }
+
+    public function test_already_refunded_payment_counts_as_refunded(): void
+    {
+        $http = $this->refund(
+            Order::factory()->paid()->create(),
+            '{"error":{"type":"invalid_request_error","code":"charge_already_refunded","message":"x"}}',
+            400,
+        );
+
+        $this->assertSame('https://api.stripe.com/v1/refunds', $http->url);
+    }
+
+    #[DataProvider('failedRefunds')]
+    public function test_failed_refund_throws(string $body, int $status): void
+    {
+        $this->expectException(ApiErrorException::class);
+
+        $this->refund(Order::factory()->paid()->create(), $body, $status);
+    }
+
+    /**
+     * @return array<string, array{string, int}>
+     */
+    public static function failedRefunds(): array
+    {
+        return [
+            'Stripe odbija zahtev' => ['{"error":{"type":"invalid_request_error","code":"resource_missing","message":"x"}}', 404],
+            'refund sa statusom failed' => ['{"id":"re_1","object":"refund","status":"failed"}', 200],
+        ];
+    }
+
+    private function refund(Order $order, string $body, int $status = 200): ClientInterface
+    {
+        $http = $this->fakeHttpClient($body, $status);
+        ApiRequestor::setHttpClient($http);
+        (new StripeCheckoutService(new StripeClient('sk_test_lazni')))->refund($order);
+
+        return $http;
+    }
+
+    private function fakeHttpClient(
+        string $body = '{"id":"cs_test_123","object":"checkout.session"}',
+        int $status = 200,
+    ): ClientInterface {
+        return new class($body, $status) implements ClientInterface
         {
+            public function __construct(private string $body, private int $status) {}
+
             public string $method;
 
             public string $url;
@@ -80,7 +139,7 @@ class StripeCheckoutServiceTest extends TestCase
                 $this->url = $absUrl;
                 $this->params = $params;
 
-                return ['{"id":"cs_test_123","object":"checkout.session"}', 200, []];
+                return [$this->body, $this->status, []];
             }
         };
     }

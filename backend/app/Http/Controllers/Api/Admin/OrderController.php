@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\MarkOrderAsRefunded;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\IndexOrderRequest;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Services\StripeCheckoutService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
+use Stripe\Exception\ApiErrorException;
 
 /**
  * Admin pregled porudžbina svih kupaca.
@@ -59,5 +64,33 @@ class OrderController extends Controller
         }
 
         return new OrderResource($order->refresh()->load(['user', 'items']));
+    }
+
+    /**
+     * Vraća novac kupcu. Status se menja tek kada Stripe potvrdi refund.
+     */
+    public function refund(
+        Order $order,
+        StripeCheckoutService $stripe,
+        MarkOrderAsRefunded $markOrderAsRefunded,
+    ): OrderResource|JsonResponse {
+        if (! $order->isRefundable() || blank($order->stripe_payment_intent_id)) {
+            throw ValidationException::withMessages([
+                'status' => 'Novac može da se vrati samo za plaćenu ili poslatu porudžbinu.',
+            ]);
+        }
+
+        try {
+            $stripe->refund($order);
+        } catch (ApiErrorException $exception) {
+            report($exception);
+
+            return response()->json(
+                ['message' => 'Vraćanje novca nije uspelo. Status porudžbine nije promenjen, pokušajte ponovo.'],
+                Response::HTTP_BAD_GATEWAY,
+            );
+        }
+
+        return new OrderResource($markOrderAsRefunded->handle($order)->load(['user', 'items']));
     }
 }
