@@ -291,12 +291,13 @@ Kupac se prijavi → doda 2 proizvoda u korpu → plati karticom `4242 4242 4242
    - `PATCH /api/admin/orders/{order}/status` sa `{ status: "shipped" }`: dozvoljeno **samo** iz `paid` u `shipped` (422 inače)
    - React: `pages/admin/AdminOrdersPage.jsx` (tabela, filter po statusu, obojeni bedževi statusa) i `AdminOrderDetailPage.jsx` (stavke, kupac, dugme „Označi kao poslato”; „Vrati novac” stiže sa `feature/refund`); link „Admin: porudžbine” u `Layout.jsx`
 
-2. **`feature/stripe-webhook`** (bonus)
+2. ✅ **`feature/stripe-webhook`** (bonus, GOTOVO)
    - Ruta `POST /api/webhooks/stripe` **bez** `auth` middleware-a (Stripe nije ulogovan korisnik)
    - **Provera potpisa:** `Stripe\Webhook::constructEvent($payload, $request->header('Stripe-Signature'), config('services.stripe.webhook_secret'))`; pogrešan potpis daje 400
    - **Idempotentnost:** tabela `stripe_events` (`id`, `stripe_event_id` unique, `type`, `processed_at`). Ako je događaj već obrađen, vrati 200 i ne radi ništa (isti događaj stigne dva puta → ne obradi ga dvaput)
    - Za `checkout.session.completed` sa `payment_status === 'paid'`: nađi porudžbinu po `stripe_session_id` i pozovi **istu** `MarkOrderAsPaid` akciju iz Dela 2
    - Lokalno: `stripe listen --forward-to localhost:8000/api/webhooks/stripe`, a ispisani `whsec_...` upiši u `STRIPE_WEBHOOK_SECRET`
+   - Ako `STRIPE_WEBHOOK_SECRET` nije podešen, webhook odbija sve zahteve (503), jer bi sa praznim ključem svako mogao da lažira uplatu
 
 3. **`feature/refund`** (bonus)
    - `POST /api/admin/orders/{order}/refund`: dozvoljeno za `paid` i `shipped`; `$stripe->refunds->create(['payment_intent' => $order->stripe_payment_intent_id])`; status `refunded`; vrati proizvode na stanje
@@ -417,6 +418,7 @@ Primer proizvoda u odgovoru:
 | GET | `/admin/orders` | admin | sve porudžbine sa kupcem, najnovije prve; `?status=`, `?search=` (email kupca), `?page=` (20 po strani) |
 | GET | `/admin/orders/{id}` | admin | porudžbina sa kupcem i stavkama |
 | PATCH | `/admin/orders/{id}/status` | admin | `{ status: "shipped" }`; dozvoljeno samo za plaćenu porudžbinu, inače 422 |
+| POST | `/webhooks/stripe` | Stripe (potpis) | `checkout.session.completed` označava porudžbinu kao plaćenu; isti događaj se obrađuje jednom. 400 za neispravan potpis |
 
 ---
 
