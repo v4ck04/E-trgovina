@@ -120,7 +120,7 @@ export default function ProductsPage() {
           <Link key={product.id} to={`/products/${product.slug}`} className="card product-card">
             <div className="product-image">
               {!product.image_url && <img src={categoryImage(product.category?.slug)} alt="" />}
-              {product.image_url ? <img src={product.image_url} alt={product.name} /> : <span>Bez slike</span>}
+              {product.image_url ? <img src={product.image_url} alt={product.name} className="product-photo" /> : <span>Bez slike</span>}
             </div>
             <div className="card-body">
               {product.category && <small className="muted">{product.category.name}</small>}
