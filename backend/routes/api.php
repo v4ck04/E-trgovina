@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
@@ -50,6 +51,17 @@ Route::middleware('auth:sanctum')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Deo 3: admin porudžbine, webhook, refund       -> dodati ovde
+| Deo 3: admin porudžbine (webhook i refund se dodaju ovde)
 |--------------------------------------------------------------------------
 */
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::get('orders', [AdminOrderController::class, 'index']);
+
+    Route::whereNumber('order')
+        ->missing(fn () => abort(404, 'Porudžbina nije pronađena.'))
+        ->group(function () {
+            Route::get('orders/{order}', [AdminOrderController::class, 'show']);
+            Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
+        });
+});

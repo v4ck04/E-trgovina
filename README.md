@@ -279,17 +279,17 @@ Kupac se prijavi → doda 2 proizvoda u korpu → plati karticom `4242 4242 4242
 
 ### Deo 3: Admin porudžbina, webhook, refund i email
 
-**Radi:** _[ime i prezime, GitHub korisničko ime]_ · Počinje kada je spojen PR `feature/porudzbine-model` iz Dela 2 (tabele i model `Order`). Do tada može da radi frontend admin stranice sa lažnim podacima i da podesi Stripe CLI i Mailpit.
+**Radi:** Darko Stevic ([@DarkoStevic](https://github.com/DarkoStevic)) · Počinje kada je spojen PR `feature/porudzbine-model` iz Dela 2 (tabele i model `Order`). Do tada može da radi frontend admin stranice sa lažnim podacima i da podesi Stripe CLI i Mailpit.
 
 **Cilj:** administrator vidi i obrađuje porudžbine; Stripe sam javlja backend-u kada je plaćanje uspelo (webhook); admin može da vrati novac; kupac dobija email potvrdu.
 
 #### Redosled rada (svaka stavka je jedan branch i jedan PR)
 
-1. **`feature/admin-porudzbine`**: MVP stavka „Admin pregled porudžbina sa statusima”
+1. ✅ **`feature/admin-porudzbine`** (GOTOVO): MVP stavka „Admin pregled porudžbina sa statusima”
    - `GET /api/admin/orders`: paginacija, filter `?status=paid`, pretraga po emailu kupca; uz kupca i broj stavki
    - `GET /api/admin/orders/{order}`: detalj sa stavkama i kupcem
    - `PATCH /api/admin/orders/{order}/status` sa `{ status: "shipped" }`: dozvoljeno **samo** iz `paid` u `shipped` (422 inače)
-   - React: `pages/admin/AdminOrdersPage.jsx` (tabela, filter po statusu, obojeni bedževi statusa) i `AdminOrderDetailPage.jsx` (stavke, kupac, dugmad „Označi kao poslato” i „Vrati novac”); link „Admin: porudžbine” u `Layout.jsx`
+   - React: `pages/admin/AdminOrdersPage.jsx` (tabela, filter po statusu, obojeni bedževi statusa) i `AdminOrderDetailPage.jsx` (stavke, kupac, dugme „Označi kao poslato”; „Vrati novac” stiže sa `feature/refund`); link „Admin: porudžbine” u `Layout.jsx`
 
 2. **`feature/stripe-webhook`** (bonus)
    - Ruta `POST /api/webhooks/stripe` **bez** `auth` middleware-a (Stripe nije ulogovan korisnik)
@@ -410,6 +410,14 @@ Primer proizvoda u odgovoru:
 | GET | `/orders` | prijavljen | porudžbine prijavljenog kupca, najnovije prve; `?page=` (10 po strani) |
 | GET | `/orders/{id}` | prijavljen | porudžbina sa stavkama; 404 za tuđu ili nepostojeću |
 
+### API (Deo 3)
+
+| Metod | Ruta | Pristup | Opis |
+|---|---|---|---|
+| GET | `/admin/orders` | admin | sve porudžbine sa kupcem, najnovije prve; `?status=`, `?search=` (email kupca), `?page=` (20 po strani) |
+| GET | `/admin/orders/{id}` | admin | porudžbina sa kupcem i stavkama |
+| PATCH | `/admin/orders/{id}/status` | admin | `{ status: "shipped" }`; dozvoljeno samo za plaćenu porudžbinu, inače 422 |
+
 ---
 
 ## Tim
@@ -418,6 +426,6 @@ Primer proizvoda u odgovoru:
 |---|---|---|---|
 | _[ime i prezime]_ | [@v4ck04](https://github.com/v4ck04) | Deo 1 | Osnova projekta, Docker, autentifikacija i uloge, katalog, kategorije, admin proizvoda |
 | Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu; Stripe Checkout (`POST /api/checkout`) i akcija `MarkOrderAsPaid`; provera plaćanja (`GET /api/checkout/verify`); stranica „Moje porudžbine” |
-| _[ime i prezime]_ | _[@github]_ | Deo 3 | Admin porudžbina, Stripe webhook, refund, email potvrda |
+| Darko Stevic | [@DarkoStevic](https://github.com/DarkoStevic) | Deo 3 | Admin porudžbina, Stripe webhook, refund, email potvrda |
 
 **Mentor:** Đorđe Zubac ([@djordje41](https://github.com/djordje41)) · **Zamenik mentora:** Nemanja Lazarević ([@Code028](https://github.com/Code028))

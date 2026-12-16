@@ -41,7 +41,7 @@ export default function ProductDetailPage() {
         <div className="leaves" />
         {!product.image_url && <img src={categoryImage(product.category?.slug)} alt="" />}
         {product.image_url ? (
-          <img src={product.image_url} alt={product.name} />
+          <img src={product.image_url} alt={product.name} className="product-photo" />
         ) : (
           <span className="badge badge-muted stage-note">Bez slike</span>
         )}

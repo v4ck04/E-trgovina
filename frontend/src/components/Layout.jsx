@@ -50,6 +50,7 @@ export default function Layout() {
             {user && <NavLink to="/orders">Moje porudžbine</NavLink>}
             {isAdmin && <NavLink to="/admin/products">Admin: proizvodi</NavLink>}
             {isAdmin && <NavLink to="/admin/categories">Admin: kategorije</NavLink>}
+            {isAdmin && <NavLink to="/admin/orders">Admin: porudžbine</NavLink>}
             {!user && (
               <>
                 <NavLink to="/login">Prijava</NavLink>
