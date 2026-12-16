@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +35,16 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 
 /*
 |--------------------------------------------------------------------------
-| Deo 2: korpa, porudžbine i Stripe Checkout  -> dodati ovde
+| Deo 2: porudžbine i Stripe Checkout
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('checkout', [CheckoutController::class, 'store']);
+});
+
+/*
+|--------------------------------------------------------------------------
 | Deo 3: admin porudžbine, webhook, refund       -> dodati ovde
 |--------------------------------------------------------------------------
 */
