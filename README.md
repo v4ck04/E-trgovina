@@ -26,7 +26,7 @@ Projekat #1 sa PMF prakse (decembar 2026, W3 Lab).
    - [Deo 3: Admin porudžbina, webhook, refund i email](#deo-3-admin-porudžbina-webhook-refund-i-email)
 5. [Kako da radiš svoj deo uz Claude Code](#kako-da-radiš-svoj-deo-uz-claude-code)
 6. [Git pravila tima](#git-pravila-tima)
-7. [API (Deo 1)](#api-deo-1)
+7. [API](#api-deo-1)
 8. [Tim](#tim)
 
 ---
@@ -233,9 +233,9 @@ Projekat je podeljen na **3 dela**. Svaki član radi jedan deo na svojim branch-
    - `frontend/src/context/CartContext.jsx`: stavke `{ product_id, name, price, quantity, image_url }` u `localStorage`; funkcije `add`, `updateQuantity`, `remove`, `clear`, `total`, `count`
    - Dugme „Dodaj u korpu” na `ProductDetailPage.jsx` (mesto je označeno komentarom); onemogućeno kada je `stock === 0`
    - Stranica `/cart` (`CartPage.jsx`): tabela stavki, promena količine, brisanje, ukupno, dugme „Plati”. Link „Korpa (n)” u `Layout.jsx`.
-   - Logika korpe je u `frontend/src/utils/cart.js`, a testovi u `cart.test.js` (`npm test`). Dugme „Plati” je onemogućeno dok se ne uradi `feature/stripe-checkout`.
+   - Logika korpe je u `frontend/src/utils/cart.js`, a testovi u `cart.test.js` (`npm test`).
 
-3. **`feature/stripe-checkout`**: kreiranje plaćanja
+3. ✅ **`feature/stripe-checkout`** (GOTOVO): kreiranje plaćanja
    - `composer require stripe/stripe-php`; `config/services.php` → `'stripe' => ['key' => env('STRIPE_KEY'), 'secret' => env('STRIPE_SECRET'), 'webhook_secret' => env('STRIPE_WEBHOOK_SECRET')]`
    - Servis `App\Services\StripeCheckoutService` (registrovan u kontejneru da bi se u testovima zamenio mock-om), sa timeout-om na HTTP pozive
    - `POST /api/checkout` (auth): telo `{ items: [{ product_id, quantity }] }`
@@ -400,6 +400,12 @@ Primer proizvoda u odgovoru:
 }
 ```
 
+### API (Deo 2)
+
+| Metod | Ruta | Pristup | Opis |
+|---|---|---|---|
+| POST | `/checkout` | prijavljen | `{ items: [{ product_id, quantity }] }` → `{ url }` (Stripe stranica za plaćanje). 422 ako proizvod nije dostupan ili nema dovoljno na stanju, 502 ako Stripe ne radi |
+
 ---
 
 ## Tim
@@ -407,7 +413,7 @@ Primer proizvoda u odgovoru:
 | Član | GitHub | Deo | Šta je radio |
 |---|---|---|---|
 | _[ime i prezime]_ | [@v4ck04](https://github.com/v4ck04) | Deo 1 | Osnova projekta, Docker, autentifikacija i uloge, katalog, kategorije, admin proizvoda |
-| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu |
+| Mihajlo Stojanovic | [@djstojke](https://github.com/djstojke) | Deo 2 | Model i tabele porudžbina (`Order`, `OrderItem`), event `OrderPaid`, API Resource klase porudžbine; korpa na frontendu; Stripe Checkout (`POST /api/checkout`) i akcija `MarkOrderAsPaid` |
 | _[ime i prezime]_ | _[@github]_ | Deo 3 | Admin porudžbina, Stripe webhook, refund, email potvrda |
 
 **Mentor:** Đorđe Zubac ([@djordje41](https://github.com/djordje41)) · **Zamenik mentora:** Nemanja Lazarević ([@Code028](https://github.com/Code028))
