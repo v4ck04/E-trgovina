@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api/client.js'
 import { useCart } from '../context/CartContext.jsx'
+import { categoryImage } from '../utils/categoryImage.js'
 import { formatPrice } from '../utils/format.js'
 
 export default function ProductDetailPage() {
@@ -36,14 +37,20 @@ export default function ProductDetailPage() {
 
   return (
     <article className="product-detail">
-      <div className="product-image product-image-large">
-        {product.image_url ? <img src={product.image_url} alt={product.name} /> : <span>Bez slike</span>}
+      <div className="stage">
+        <div className="leaves" />
+        {!product.image_url && <img src={categoryImage(product.category?.slug)} alt="" />}
+        {product.image_url ? (
+          <img src={product.image_url} alt={product.name} />
+        ) : (
+          <span className="badge badge-muted stage-note">Bez slike</span>
+        )}
       </div>
       <div>
         <Link to="/" className="muted">
           ← Svi proizvodi
         </Link>
-        {product.category && <p className="muted">{product.category.name}</p>}
+        {product.category && <p className="eyebrow">{product.category.name}</p>}
         <h1>{product.name}</h1>
         <p className="price">{formatPrice(product.price, product.currency)}</p>
         <p>{product.stock > 0 ? `Na stanju: ${product.stock}` : 'Nema na stanju'}</p>

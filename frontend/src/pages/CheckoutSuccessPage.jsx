@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api/client.js'
+import Icon from '../components/Icon.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { formatPrice } from '../utils/format.js'
 
@@ -52,7 +53,10 @@ export default function CheckoutSuccessPage() {
 
   if (order?.paid_at) {
     return (
-      <div className="empty">
+      <div className="empty card status-card">
+        <div className="status-icon">
+          <Icon name="check" size={48} />
+        </div>
         <h1>Plaćanje uspešno, porudžbina #{order.id}</h1>
         <p>Ukupno plaćeno: {formatPrice(order.total, order.currency)}. Hvala na kupovini!</p>
         <Link to="/" className="btn btn-primary">
@@ -63,7 +67,10 @@ export default function CheckoutSuccessPage() {
   }
 
   return (
-    <div className="empty">
+    <div className="empty card status-card">
+      <div className="status-icon status-icon-warning">
+        <Icon name="alert" size={52} />
+      </div>
       <h1>Plaćanje nije potvrđeno</h1>
       {error ? (
         <p className="alert alert-error">{error}</p>
