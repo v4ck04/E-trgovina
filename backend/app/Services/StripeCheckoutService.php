@@ -5,7 +5,10 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Stripe\Checkout\Session;
+use Stripe\ErrorObject;
 use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\UnknownApiErrorException;
+use Stripe\Refund;
 use Stripe\StripeClient;
 
 /**
@@ -58,5 +61,32 @@ class StripeCheckoutService
     public function retrieveSession(string $sessionId): Session
     {
         return $this->stripe->checkout->sessions->retrieve($sessionId);
+    }
+
+    /**
+     * Vraća kupcu ceo iznos porudžbine. Ako se završi bez izuzetka, novac je vraćen.
+     *
+     * @throws ApiErrorException
+     */
+    public function refund(Order $order): void
+    {
+        try {
+            $refund = $this->stripe->refunds->create([
+                'payment_intent' => $order->stripe_payment_intent_id,
+                'metadata' => ['order_id' => (string) $order->id],
+            ]);
+        } catch (ApiErrorException $exception) {
+            // Novac je već vraćen: iz Stripe dashboard-a, duplim klikom, ili je prošli put
+            // posle refunda pukao upis u bazu. Porudžbinu tada samo treba uskladiti.
+            if ($exception->getStripeCode() === ErrorObject::CODE_CHARGE_ALREADY_REFUNDED) {
+                return;
+            }
+
+            throw $exception;
+        }
+
+        if (in_array($refund->status, [Refund::STATUS_FAILED, Refund::STATUS_CANCELED], true)) {
+            throw new UnknownApiErrorException("Stripe refund {$refund->id} nije uspeo (status: {$refund->status}).");
+        }
     }
 }

@@ -52,7 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Deo 3: admin porudžbine i Stripe webhook (refund se dodaje ovde)
+| Deo 3: admin porudžbine, refund i Stripe webhook
 |--------------------------------------------------------------------------
 */
 
@@ -64,6 +64,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
         ->group(function () {
             Route::get('orders/{order}', [AdminOrderController::class, 'show']);
             Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
+            Route::post('orders/{order}/refund', [AdminOrderController::class, 'refund']);
         });
 });
 

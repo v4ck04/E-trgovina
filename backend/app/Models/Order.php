@@ -76,4 +76,10 @@ class Order extends Model
     {
         return $this->status === self::STATUS_PAID;
     }
+
+    /** Novac može da se vrati samo za naplaćenu porudžbinu, i pre i posle slanja. */
+    public function isRefundable(): bool
+    {
+        return in_array($this->status, [self::STATUS_PAID, self::STATUS_SHIPPED], true);
+    }
 }
